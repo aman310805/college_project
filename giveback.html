@@ -1,0 +1,3022 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GiveBack - Donate for Good</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .app-container {
+            max-width: 375px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            position: relative;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .slide-in {
+            animation: slideIn 0.3s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .donation-card {
+            transition: all 0.3s ease;
+        }
+        
+        .donation-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .certificate {
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            border: 3px solid #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Welcome Screen -->
+        <div id="welcomeScreen" class="p-6 text-white min-h-screen flex flex-col justify-center">
+            <div class="text-center mb-8">
+                <!-- VIT Bhopal University Logo -->
+                <div class="mb-6">
+                    <div class="w-32 h-32 mx-auto bg-white rounded-2xl shadow-lg p-4 flex items-center justify-center">
+                        <!-- Heart Hanger Logo -->
+                        <img src="/Users/amankumar/Downloads/33659049.jpg" alt="GiveBack Donation Logo" class="w-full h-full object-contain rounded-lg">
+                    </div>
+                </div>
+                
+                <h1 class="text-4xl font-bold mb-2 bg-gradient-to-r from-yellow-300 via-pink-300 to-purple-300 bg-clip-text text-transparent">GiveBack</h1>
+                <p class="text-white/90 text-lg font-medium">Share Love • Earn Rewards • Transform Lives</p>
+            </div>
+            
+            <div class="space-y-4">
+                <button onclick="showSignup()" class="w-full bg-white text-purple-600 py-4 rounded-2xl font-semibold text-lg hover:bg-gray-100 transition-colors">
+                    Sign Up
+                </button>
+                <button onclick="showLogin()" class="w-full border-2 border-white text-white py-4 rounded-2xl font-semibold text-lg hover:bg-white/10 transition-colors">
+                    Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Signup Screen -->
+        <div id="signupScreen" class="hidden p-6 text-white min-h-screen">
+            <div class="mb-6">
+                <button onclick="showWelcome()" class="text-white text-2xl">←</button>
+                <h2 class="text-2xl font-bold mt-4">Create Account</h2>
+                <p class="text-white/80">Join our community of givers</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Mobile Number</label>
+                    <div class="flex gap-2">
+                        <input type="tel" id="signupMobile" class="flex-1 p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="+1 (555) 123-4567">
+                        <button onclick="sendOTP()" id="sendOtpBtn" class="bg-green-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-green-700 transition-colors whitespace-nowrap">
+                            Send OTP
+                        </button>
+                    </div>
+                </div>
+
+                <!-- OTP Verification Section (Initially Hidden) -->
+                <div id="otpSection" class="hidden">
+                    <label class="block text-sm font-medium mb-2">Enter OTP</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="otpInput" class="flex-1 p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60 text-center text-2xl tracking-widest" placeholder="123456" maxlength="6">
+                        <button onclick="verifyOTP()" id="verifyOtpBtn" class="bg-blue-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+                            Verify
+                        </button>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <p class="text-white/60 text-sm">OTP sent to <span id="otpSentTo"></span></p>
+                        <button onclick="resendOTP()" id="resendOtpBtn" class="text-yellow-300 text-sm hover:text-yellow-200 disabled:text-white/40" disabled>
+                            Resend OTP (<span id="resendTimer">30</span>s)
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="userDetailsSection" class="hidden space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Full Name</label>
+                        <input type="text" id="signupName" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="John Doe">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Email</label>
+                        <input type="email" id="signupEmail" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="john@example.com">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Address</label>
+                        <textarea id="signupAddress" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60 h-20" placeholder="Your address"></textarea>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Username</label>
+                        <input type="text" id="signupUsername" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="johndoe123">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium mb-2">Password</label>
+                        <input type="password" id="signupPassword" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="••••••••">
+                    </div>
+                    
+                    <button onclick="completeSignup()" class="w-full bg-white text-purple-600 py-4 rounded-xl font-semibold text-lg mt-6 hover:bg-gray-100 transition-colors">
+                        Complete Signup
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Login Screen -->
+        <div id="loginScreen" class="hidden p-6 text-white min-h-screen">
+            <div class="mb-6">
+                <button onclick="showWelcome()" class="text-white text-2xl">←</button>
+                <h2 class="text-2xl font-bold mt-4">Welcome Back</h2>
+                <p class="text-white/80">Login to continue giving</p>
+            </div>
+
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-2">Username</label>
+                    <input type="text" id="loginUsername" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="johndoe123">
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="w-full p-4 rounded-xl bg-white/10 border border-white/20 text-white placeholder-white/60" placeholder="••••••••">
+                </div>
+                
+                <button onclick="completeLogin()" class="w-full bg-white text-purple-600 py-4 rounded-xl font-semibold text-lg mt-6 hover:bg-gray-100 transition-colors">
+                    Login
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Dashboard -->
+        <div id="dashboardScreen" class="hidden">
+            <!-- Header -->
+            <div class="glass-effect p-6 text-white">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center">
+                        <!-- Profile Icon -->
+                        <button onclick="showTab('profile')" class="mr-4 relative">
+                            <div id="headerProfilePicture" class="w-12 h-12 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-lg font-bold overflow-hidden">
+                                <span id="headerProfileInitials">U</span>
+                                <img id="headerProfileImage" class="w-full h-full object-cover hidden" alt="Profile">
+                            </div>
+                        </button>
+                        <div>
+                            <h1 class="text-xl font-bold">Hello, <span id="userName">User</span>!</h1>
+                            <p class="text-white/80 text-sm">Ready to make a difference?</p>
+                        </div>
+                    </div>
+                    <button onclick="logout()" class="text-white/80 text-sm">Logout</button>
+                </div>
+                
+                <!-- Points Display -->
+                <div class="bg-white/20 rounded-2xl p-4 text-center">
+                    <div class="text-3xl font-bold" id="userPoints">0</div>
+                    <div class="text-white/80 text-sm">Total Points</div>
+                    <div class="text-xs text-white/60 mt-1">Rank #<span id="userRank">-</span></div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <div class="bg-white/10 backdrop-blur-sm">
+                <div class="flex">
+                    <button onclick="showTab('donate')" class="tab-btn flex-1 py-4 text-white font-medium active-tab">Donate</button>
+                    <button onclick="showTab('leaderboard')" class="tab-btn flex-1 py-4 text-white/60 font-medium">Leaderboard</button>
+                    <button onclick="showTab('certificates')" class="tab-btn flex-1 py-4 text-white/60 font-medium">Certificates</button>
+                </div>
+            </div>
+
+            <!-- Donate Tab -->
+            <div id="donateTab" class="p-6 pb-20">
+                <h2 class="text-white text-xl font-bold mb-4">Donate Clothes</h2>
+                
+                <div class="space-y-4">
+                    <div class="donation-card bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl mr-4">👔</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Formal Wear</h3>
+                                <p class="text-gray-600 text-sm">Shirts, pants, blazers</p>
+                            </div>
+                            <div class="ml-auto text-purple-600 font-bold">+50 pts</div>
+                        </div>
+                        <button onclick="donate('formal', 50)" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Donate Now
+                        </button>
+                    </div>
+                    
+                    <div class="donation-card bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl mr-4">👕</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Casual Wear</h3>
+                                <p class="text-gray-600 text-sm">T-shirts, jeans, casual</p>
+                            </div>
+                            <div class="ml-auto text-purple-600 font-bold">+30 pts</div>
+                        </div>
+                        <button onclick="donate('casual', 30)" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Donate Now
+                        </button>
+                    </div>
+                    
+                    <div class="donation-card bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl mr-4">👶</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Kids Clothing</h3>
+                                <p class="text-gray-600 text-sm">Children's clothes</p>
+                            </div>
+                            <div class="ml-auto text-purple-600 font-bold">+40 pts</div>
+                        </div>
+                        <button onclick="donate('kids', 40)" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Donate Now
+                        </button>
+                    </div>
+                    
+                    <div class="donation-card bg-white rounded-2xl p-6 shadow-lg">
+                        <div class="flex items-center mb-4">
+                            <div class="text-3xl mr-4">🧥</div>
+                            <div>
+                                <h3 class="font-bold text-gray-800">Winter Wear</h3>
+                                <p class="text-gray-600 text-sm">Jackets, sweaters, coats</p>
+                            </div>
+                            <div class="ml-auto text-purple-600 font-bold">+60 pts</div>
+                        </div>
+                        <button onclick="donate('winter', 60)" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Donate Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leaderboard Tab -->
+            <div id="leaderboardTab" class="hidden p-6 pb-20">
+                <h2 class="text-white text-xl font-bold mb-4">Top Donors</h2>
+                
+                <div class="space-y-3">
+                    <div class="bg-gradient-to-r from-yellow-400 to-yellow-600 rounded-2xl p-4 flex items-center">
+                        <div class="text-2xl mr-4">🥇</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white">Sarah Johnson</h3>
+                            <p class="text-yellow-100 text-sm">Community Champion</p>
+                        </div>
+                        <div class="text-white font-bold">2,450 pts</div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-gray-300 to-gray-500 rounded-2xl p-4 flex items-center">
+                        <div class="text-2xl mr-4">🥈</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white">Mike Chen</h3>
+                            <p class="text-gray-100 text-sm">Generous Giver</p>
+                        </div>
+                        <div class="text-white font-bold">1,890 pts</div>
+                    </div>
+                    
+                    <div class="bg-gradient-to-r from-orange-400 to-orange-600 rounded-2xl p-4 flex items-center">
+                        <div class="text-2xl mr-4">🥉</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white">Emma Davis</h3>
+                            <p class="text-orange-100 text-sm">Kind Heart</p>
+                        </div>
+                        <div class="text-white font-bold">1,650 pts</div>
+                    </div>
+                    
+                    <div class="bg-white/20 rounded-2xl p-4 flex items-center">
+                        <div class="text-2xl mr-4">4️⃣</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white">Alex Wilson</h3>
+                            <p class="text-white/80 text-sm">Rising Star</p>
+                        </div>
+                        <div class="text-white font-bold">1,200 pts</div>
+                    </div>
+                    
+                    <div class="bg-white/20 rounded-2xl p-4 flex items-center">
+                        <div class="text-2xl mr-4">5️⃣</div>
+                        <div class="flex-1">
+                            <h3 class="font-bold text-white" id="currentUserLeaderboard">You</h3>
+                            <p class="text-white/80 text-sm">Keep going!</p>
+                        </div>
+                        <div class="text-white font-bold" id="currentUserPoints">0 pts</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Certificates Tab -->
+            <div id="certificatesTab" class="hidden p-6 pb-20">
+                <h2 class="text-white text-xl font-bold mb-4">Your Achievements</h2>
+                
+                <div id="certificatesList" class="space-y-4">
+                    <div class="bg-white/20 rounded-2xl p-6 text-center text-white">
+                        <div class="text-4xl mb-2">🏆</div>
+                        <p>Start donating to earn certificates!</p>
+                        <p class="text-sm text-white/80 mt-2">First certificate at 100 points</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Tab -->
+            <div id="profileTab" class="hidden p-6 pb-20">
+                <h2 class="text-white text-xl font-bold mb-4">Profile</h2>
+                
+                <!-- Profile Picture Section -->
+                <div class="bg-white rounded-2xl p-6 mb-4 shadow-lg">
+                    <div class="flex items-center mb-4">
+                        <div class="relative">
+                            <div id="profilePicture" class="w-20 h-20 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden">
+                                <span id="profileInitials">U</span>
+                                <img id="profileImage" class="w-full h-full object-cover hidden" alt="Profile">
+                            </div>
+                        </div>
+                        <div class="ml-4 flex-1">
+                            <h3 class="font-bold text-gray-800 text-lg" id="profileName">User Name</h3>
+                            <p class="text-gray-600 text-sm" id="profileUsername">@username</p>
+                            <div class="flex items-center mt-1">
+                                <span class="text-purple-600 font-bold" id="profilePoints">0 points</span>
+                                <span class="text-gray-400 mx-2">•</span>
+                                <span class="text-gray-600 text-sm">Rank #<span id="profileRank">-</span></span>
+                            </div>
+                        </div>
+                    </div>
+                    <button onclick="showEditProfileInterface()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                        Edit Profile
+                    </button>
+                </div>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-2 gap-4 mb-4">
+                    <button onclick="showTotalDonationsInterface()" class="bg-white rounded-2xl p-4 shadow-lg text-center hover:bg-gray-50 transition-colors">
+                        <div class="text-2xl font-bold text-purple-600" id="totalDonations">0</div>
+                        <div class="text-gray-600 text-sm">Total Donations</div>
+                        <div class="text-xs text-gray-400 mt-1">Tap to view all</div>
+                    </button>
+                    <button onclick="showAllCertificatesInterface()" class="bg-white rounded-2xl p-4 shadow-lg text-center hover:bg-gray-50 transition-colors">
+                        <div class="text-2xl font-bold text-green-600" id="totalCertificates">0</div>
+                        <div class="text-gray-600 text-sm">Certificates</div>
+                        <div class="text-xs text-gray-400 mt-1">Tap to view all</div>
+                    </button>
+                </div>
+
+                <!-- Menu Options -->
+                <div class="space-y-3">
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="showPersonalDetails()" class="w-full p-4 flex items-center text-left hover:bg-gray-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-blue-600">👤</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">Personal Details</h3>
+                                <p class="text-gray-600 text-sm">Manage your information</p>
+                            </div>
+                            <span class="text-gray-400">→</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="showDonationHistoryInterface()" class="w-full p-4 flex items-center text-left hover:bg-gray-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-green-600">📦</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">Donation History</h3>
+                                <p class="text-gray-600 text-sm">View all your donations</p>
+                            </div>
+                            <span class="text-gray-400">→</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="showSettings()" class="w-full p-4 flex items-center text-left hover:bg-gray-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-gray-600">⚙️</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">Settings</h3>
+                                <p class="text-gray-600 text-sm">App preferences</p>
+                            </div>
+                            <span class="text-gray-400">→</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="showHelp()" class="w-full p-4 flex items-center text-left hover:bg-gray-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-yellow-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-yellow-600">❓</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">Help & Support</h3>
+                                <p class="text-gray-600 text-sm">Get assistance</p>
+                            </div>
+                            <span class="text-gray-400">→</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="showCustomerCare()" class="w-full p-4 flex items-center text-left hover:bg-gray-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-purple-600">💬</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-gray-800">Customer Care</h3>
+                                <p class="text-gray-600 text-sm">Contact support team</p>
+                            </div>
+                            <span class="text-gray-400">→</span>
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl shadow-lg">
+                        <button onclick="logout()" class="w-full p-4 flex items-center text-left hover:bg-red-50 rounded-2xl transition-colors">
+                            <div class="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-4">
+                                <span class="text-red-600">🚪</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="font-semibold text-red-600">Logout</h3>
+                                <p class="text-red-400 text-sm">Sign out of your account</p>
+                            </div>
+                            <span class="text-red-400">→</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // App state
+        let currentUser = null;
+        let users = JSON.parse(localStorage.getItem('givebackUsers') || '[]');
+        let currentPoints = 0;
+        let generatedOTP = null;
+        let otpVerified = false;
+        let resendTimer = null;
+
+        // Screen navigation
+        function showWelcome() {
+            hideAllScreens();
+            document.getElementById('welcomeScreen').classList.remove('hidden');
+        }
+
+        function showSignup() {
+            hideAllScreens();
+            document.getElementById('signupScreen').classList.remove('hidden');
+            document.getElementById('signupScreen').classList.add('slide-in');
+            resetSignupForm();
+        }
+
+        function resetSignupForm() {
+            // Reset form fields
+            document.getElementById('signupMobile').value = '';
+            document.getElementById('otpInput').value = '';
+            document.getElementById('signupName').value = '';
+            document.getElementById('signupEmail').value = '';
+            document.getElementById('signupAddress').value = '';
+            document.getElementById('signupUsername').value = '';
+            document.getElementById('signupPassword').value = '';
+            
+            // Reset OTP state
+            otpVerified = false;
+            generatedOTP = null;
+            
+            // Hide sections
+            document.getElementById('otpSection').classList.add('hidden');
+            document.getElementById('userDetailsSection').classList.add('hidden');
+            
+            // Reset send button
+            const sendBtn = document.getElementById('sendOtpBtn');
+            sendBtn.disabled = false;
+            sendBtn.textContent = 'Send OTP';
+            sendBtn.classList.remove('bg-gray-500');
+            sendBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            
+            // Clear timers
+            if (resendTimer) {
+                clearInterval(resendTimer);
+                resendTimer = null;
+            }
+        }
+
+        function showLogin() {
+            hideAllScreens();
+            document.getElementById('loginScreen').classList.remove('hidden');
+            document.getElementById('loginScreen').classList.add('slide-in');
+        }
+
+        function showDashboard() {
+            hideAllScreens();
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('fade-in');
+            updateUserDisplay();
+        }
+
+        function hideAllScreens() {
+            const screens = ['welcomeScreen', 'signupScreen', 'loginScreen', 'dashboardScreen'];
+            screens.forEach(screen => {
+                document.getElementById(screen).classList.add('hidden');
+                document.getElementById(screen).classList.remove('slide-in', 'fade-in');
+            });
+        }
+
+        // OTP Functions
+        function sendOTP() {
+            const mobile = document.getElementById('signupMobile').value.trim();
+            
+            if (!mobile) {
+                alert('Please enter your mobile number');
+                return;
+            }
+            
+            // Validate mobile number format
+            const mobileRegex = /^[\+]?[1-9][\d]{0,15}$/;
+            if (!mobileRegex.test(mobile.replace(/[\s\-\(\)]/g, ''))) {
+                alert('Please enter a valid mobile number');
+                return;
+            }
+            
+            // Generate 6-digit OTP
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Simulate sending OTP (in real app, this would call SMS API)
+            console.log(`OTP sent to ${mobile}: ${generatedOTP}`);
+            
+            // Show OTP section
+            document.getElementById('otpSection').classList.remove('hidden');
+            document.getElementById('otpSentTo').textContent = mobile;
+            
+            // Disable send button temporarily
+            const sendBtn = document.getElementById('sendOtpBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = 'OTP Sent';
+            sendBtn.classList.add('bg-gray-500');
+            sendBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
+            
+            // Start resend timer
+            startResendTimer();
+            
+            // Show success message with OTP (for demo purposes)
+            alert(`📱 OTP sent to ${mobile}\n\nFor demo purposes, your OTP is: ${generatedOTP}\n\n(In a real app, you would receive this via SMS)`);
+            
+            // Focus on OTP input
+            document.getElementById('otpInput').focus();
+        }
+
+        function verifyOTP() {
+            const enteredOTP = document.getElementById('otpInput').value.trim();
+            
+            if (!enteredOTP) {
+                alert('Please enter the OTP');
+                return;
+            }
+            
+            if (enteredOTP.length !== 6) {
+                alert('OTP must be 6 digits');
+                return;
+            }
+            
+            if (enteredOTP === generatedOTP) {
+                otpVerified = true;
+                
+                // Show success message
+                alert('✅ Mobile number verified successfully!');
+                
+                // Hide OTP section and show user details form
+                document.getElementById('otpSection').classList.add('hidden');
+                document.getElementById('userDetailsSection').classList.remove('hidden');
+                
+                // Clear OTP data
+                generatedOTP = null;
+                document.getElementById('otpInput').value = '';
+                
+                // Clear resend timer
+                if (resendTimer) {
+                    clearInterval(resendTimer);
+                }
+                
+                // Focus on name field
+                document.getElementById('signupName').focus();
+            } else {
+                alert('❌ Invalid OTP. Please try again.');
+                document.getElementById('otpInput').value = '';
+                document.getElementById('otpInput').focus();
+            }
+        }
+
+        function resendOTP() {
+            const mobile = document.getElementById('signupMobile').value.trim();
+            
+            // Generate new OTP
+            generatedOTP = Math.floor(100000 + Math.random() * 900000).toString();
+            
+            // Simulate sending OTP
+            console.log(`OTP resent to ${mobile}: ${generatedOTP}`);
+            
+            // Show success message with OTP (for demo purposes)
+            alert(`📱 New OTP sent to ${mobile}\n\nFor demo purposes, your new OTP is: ${generatedOTP}\n\n(In a real app, you would receive this via SMS)`);
+            
+            // Restart resend timer
+            startResendTimer();
+            
+            // Focus on OTP input
+            document.getElementById('otpInput').focus();
+        }
+
+        function startResendTimer() {
+            let timeLeft = 30;
+            const resendBtn = document.getElementById('resendOtpBtn');
+            const timerSpan = document.getElementById('resendTimer');
+            
+            resendBtn.disabled = true;
+            
+            resendTimer = setInterval(() => {
+                timeLeft--;
+                timerSpan.textContent = timeLeft;
+                
+                if (timeLeft <= 0) {
+                    clearInterval(resendTimer);
+                    resendBtn.disabled = false;
+                    resendBtn.innerHTML = 'Resend OTP';
+                }
+            }, 1000);
+        }
+
+        // Authentication
+        function completeSignup() {
+            // Check if OTP was verified
+            if (!otpVerified) {
+                alert('Please verify your mobile number first');
+                return;
+            }
+
+            const mobile = document.getElementById('signupMobile').value;
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const address = document.getElementById('signupAddress').value;
+            const username = document.getElementById('signupUsername').value;
+            const password = document.getElementById('signupPassword').value;
+
+            if (!mobile || !name || !email || !address || !username || !password) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Check if mobile number already exists
+            if (users.find(user => user.mobile === mobile)) {
+                alert('This mobile number is already registered');
+                return;
+            }
+
+            // Check if username already exists
+            if (users.find(user => user.username === username)) {
+                alert('Username already exists');
+                return;
+            }
+
+            // Check if email already exists
+            if (users.find(user => user.email === email)) {
+                alert('This email is already registered');
+                return;
+            }
+
+            const newUser = {
+                mobile,
+                name,
+                email,
+                address,
+                username,
+                password,
+                points: 0,
+                donations: [],
+                certificates: [],
+                mobileVerified: true,
+                registrationDate: new Date().toLocaleDateString()
+            };
+
+            users.push(newUser);
+            localStorage.setItem('givebackUsers', JSON.stringify(users));
+            
+            // Reset OTP verification state
+            otpVerified = false;
+            generatedOTP = null;
+            
+            alert('🎉 Account created successfully! Welcome to GiveBack community. Please login to continue.');
+            showLogin();
+        }
+
+        function completeLogin() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            if (!username || !password) {
+                alert('Please enter username and password');
+                return;
+            }
+
+            const user = users.find(u => u.username === username && u.password === password);
+            
+            if (user) {
+                currentUser = user;
+                currentPoints = user.points;
+                showDashboard();
+            } else {
+                alert('Invalid username or password');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            currentPoints = 0;
+            showWelcome();
+        }
+
+        // Dashboard functionality
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userPoints').textContent = currentUser.points;
+                document.getElementById('currentUserPoints').textContent = currentUser.points + ' pts';
+                updateRank();
+                updateCertificates();
+            }
+        }
+
+        function updateRank() {
+            const sortedUsers = users.sort((a, b) => b.points - a.points);
+            const rank = sortedUsers.findIndex(user => user.username === currentUser.username) + 1;
+            document.getElementById('userRank').textContent = rank;
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.getElementById('donateTab').classList.add('hidden');
+            document.getElementById('leaderboardTab').classList.add('hidden');
+            document.getElementById('certificatesTab').classList.add('hidden');
+            document.getElementById('profileTab').classList.add('hidden');
+            
+            // Show selected tab
+            document.getElementById(tabName + 'Tab').classList.remove('hidden');
+            
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('active-tab');
+                btn.classList.add('text-white/60');
+            });
+            
+            // Find and activate the correct tab button
+            const tabButtons = document.querySelectorAll('.tab-btn');
+            tabButtons.forEach(btn => {
+                if (btn.textContent.toLowerCase().includes(tabName)) {
+                    btn.classList.add('active-tab');
+                    btn.classList.remove('text-white/60');
+                }
+            });
+            
+            // Update profile data when profile tab is shown
+            if (tabName === 'profile') {
+                updateProfileDisplay();
+            }
+        }
+
+        function donate(type, points) {
+            if (!currentUser) return;
+            
+            showDonationInterface(type, points);
+        }
+
+        function showDonationInterface(type, basePoints) {
+            // Reset uploaded photos for new donation
+            uploadedPhotos = [];
+            
+            // Create donation interface modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Donate ${type.charAt(0).toUpperCase() + type.slice(1)} Clothes</h3>
+                        <button onclick="closeDonationModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <!-- Upload Photos Section -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">Upload Photos of Clothes</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-xl p-6 text-center hover:border-purple-400 transition-colors">
+                            <input type="file" id="clothesPhotos" multiple accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                            <div id="uploadArea" onclick="document.getElementById('clothesPhotos').click()" class="cursor-pointer">
+                                <div class="text-4xl mb-2">📷</div>
+                                <p class="text-gray-600 mb-2">Click to upload photos</p>
+                                <p class="text-sm text-gray-500">Support: JPG, PNG (Max 5 photos)</p>
+                            </div>
+                            <div id="photoPreview" class="hidden mt-4">
+                                <div class="grid grid-cols-3 gap-2" id="photoGrid"></div>
+                                <div id="photoCountDisplay"></div>
+                                <button onclick="document.getElementById('clothesPhotos').click()" class="mt-3 text-purple-600 text-sm hover:text-purple-700">
+                                    + Add more photos
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Quantity Selection -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-3">Select Quantity</label>
+                        <div class="flex items-center justify-center space-x-4">
+                            <button onclick="changeQuantity(-1)" class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold hover:bg-gray-300 transition-colors">
+                                -
+                            </button>
+                            <div class="text-center">
+                                <div id="quantityDisplay" class="text-3xl font-bold text-purple-600">1</div>
+                                <div class="text-sm text-gray-600">pieces</div>
+                            </div>
+                            <button onclick="changeQuantity(1)" class="w-12 h-12 bg-gray-200 rounded-full flex items-center justify-center text-xl font-bold hover:bg-gray-300 transition-colors">
+                                +
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Points Calculation -->
+                    <div class="mb-6 bg-purple-50 rounded-xl p-4">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-700">Points per piece:</span>
+                            <span class="font-semibold text-purple-600">${basePoints} pts</span>
+                        </div>
+                        <div class="flex justify-between items-center mt-2">
+                            <span class="text-gray-700">Quantity:</span>
+                            <span class="font-semibold" id="quantityText">1 piece</span>
+                        </div>
+                        <hr class="my-2 border-purple-200">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold text-gray-800">Total Points:</span>
+                            <span class="font-bold text-purple-600 text-lg" id="totalPoints">${basePoints} pts</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Details -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-semibold text-gray-700 mb-2">Additional Notes (Optional)</label>
+                        <textarea id="donationNotes" class="w-full p-3 border border-gray-300 rounded-xl resize-none h-20" placeholder="Describe the condition, size, or any special details..."></textarea>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3">
+                        <button onclick="closeDonationModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-300 transition-colors">
+                            Cancel
+                        </button>
+                        <button onclick="confirmDonation('${type}', ${basePoints})" class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Proceed to Confirm
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        let uploadedPhotos = [];
+
+        function handlePhotoUpload(event) {
+            const files = Array.from(event.target.files);
+            const maxFiles = 20; // Increased limit for multiple clothes
+            
+            // Add new files to existing photos
+            const newPhotos = [...uploadedPhotos, ...files];
+            
+            if (newPhotos.length > maxFiles) {
+                alert(`You can upload maximum ${maxFiles} photos total`);
+                return;
+            }
+            
+            uploadedPhotos = newPhotos;
+            displayPhotos();
+        }
+
+        function displayPhotos() {
+            const uploadArea = document.getElementById('uploadArea');
+            const photoPreview = document.getElementById('photoPreview');
+            const photoGrid = document.getElementById('photoGrid');
+            
+            if (uploadedPhotos.length > 0) {
+                uploadArea.classList.add('hidden');
+                photoPreview.classList.remove('hidden');
+                
+                photoGrid.innerHTML = '';
+                
+                uploadedPhotos.forEach((file, index) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const photoDiv = document.createElement('div');
+                        photoDiv.className = 'relative';
+                        photoDiv.innerHTML = `
+                            <img src="${e.target.result}" class="w-full h-20 object-cover rounded-lg border">
+                            <button onclick="removePhoto(${index})" class="absolute -top-2 -right-2 w-6 h-6 bg-red-500 text-white rounded-full text-xs hover:bg-red-600">×</button>
+                        `;
+                        photoGrid.appendChild(photoDiv);
+                    };
+                    reader.readAsDataURL(file);
+                });
+                
+                // Update photo count display
+                updatePhotoCount();
+            } else {
+                uploadArea.classList.remove('hidden');
+                photoPreview.classList.add('hidden');
+            }
+        }
+
+        function updatePhotoCount() {
+            const quantity = parseInt(document.getElementById('quantityDisplay').textContent);
+            const photoCount = uploadedPhotos.length;
+            const photoCountDisplay = document.getElementById('photoCountDisplay');
+            
+            if (photoCountDisplay) {
+                photoCountDisplay.innerHTML = `
+                    <div class="text-sm mt-2 ${photoCount >= quantity ? 'text-green-600' : 'text-orange-600'}">
+                        ${photoCount} photo${photoCount !== 1 ? 's' : ''} uploaded 
+                        ${photoCount >= quantity ? '✓' : `(need ${quantity - photoCount} more)`}
+                    </div>
+                `;
+            }
+        }
+
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            displayPhotos();
+        }
+
+        function changeQuantity(change) {
+            const quantityDisplay = document.getElementById('quantityDisplay');
+            const quantityText = document.getElementById('quantityText');
+            const totalPoints = document.getElementById('totalPoints');
+            
+            let currentQuantity = parseInt(quantityDisplay.textContent);
+            currentQuantity = Math.max(1, Math.min(50, currentQuantity + change));
+            
+            quantityDisplay.textContent = currentQuantity;
+            quantityText.textContent = currentQuantity === 1 ? '1 piece' : `${currentQuantity} pieces`;
+            
+            // Update total points calculation
+            const basePoints = parseInt(totalPoints.textContent.split(' ')[0]) / (currentQuantity - change);
+            const newTotal = basePoints * currentQuantity;
+            totalPoints.textContent = `${newTotal} pts`;
+            
+            // Update photo count display
+            updatePhotoCount();
+        }
+
+        function confirmDonation(type, basePoints) {
+            const quantity = parseInt(document.getElementById('quantityDisplay').textContent);
+            const notes = document.getElementById('donationNotes').value;
+            const totalPointsEarned = basePoints * quantity;
+            const photoCount = uploadedPhotos.length;
+            
+            // Validate photo count
+            if (photoCount < quantity) {
+                alert(`Please upload at least ${quantity} photo${quantity > 1 ? 's' : ''} (one for each clothing piece). You have uploaded ${photoCount} photo${photoCount !== 1 ? 's' : ''}.`);
+                return;
+            }
+            
+            // Close the donation interface modal first
+            closeDonationModal();
+            
+            // Show confirmation dialog
+            const confirmModal = document.createElement('div');
+            confirmModal.className = 'fixed inset-0 bg-black/60 flex items-center justify-center z-60 p-4';
+            confirmModal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-sm w-full">
+                    <div class="text-center mb-6">
+                        <div class="text-4xl mb-3">📦</div>
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Confirm Your Donation</h3>
+                        <p class="text-gray-600 text-sm">Please review your donation details</p>
+                    </div>
+                    
+                    <div class="space-y-3 mb-6">
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Type:</span>
+                            <span class="font-semibold">${type.charAt(0).toUpperCase() + type.slice(1)} clothes</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Quantity:</span>
+                            <span class="font-semibold">${quantity} piece${quantity > 1 ? 's' : ''}</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Photos:</span>
+                            <span class="font-semibold">${photoCount} uploaded</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">Points to earn:</span>
+                            <span class="font-bold text-purple-600">${totalPointsEarned} pts</span>
+                        </div>
+                        ${notes ? `<div class="text-sm text-gray-600 bg-gray-50 p-2 rounded">Notes: ${notes}</div>` : ''}
+                    </div>
+                    
+                    <div class="flex gap-3">
+                        <button onclick="closeConfirmModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-300 transition-colors">
+                            Back
+                        </button>
+                        <button onclick="finalizedonation('${type}', ${basePoints}, ${quantity}, '${notes}', ${totalPointsEarned})" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                            Confirm Donation
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(confirmModal);
+        }
+
+        function closeConfirmModal() {
+            const confirmModal = document.querySelector('.z-60');
+            if (confirmModal) {
+                document.body.removeChild(confirmModal);
+            }
+        }
+
+        function finalizedonation(type, basePoints, quantity, notes, totalPoints) {
+            // Close confirmation modal
+            closeConfirmModal();
+            
+            // Update user points
+            currentUser.points += totalPoints;
+            currentPoints = currentUser.points;
+            
+            // Add donation record
+            currentUser.donations.push({
+                type,
+                basePoints,
+                quantity,
+                totalPoints,
+                notes,
+                date: new Date().toLocaleDateString(),
+                time: new Date().toLocaleTimeString()
+            });
+            
+            // Update users array
+            const userIndex = users.findIndex(u => u.username === currentUser.username);
+            users[userIndex] = currentUser;
+            localStorage.setItem('givebackUsers', JSON.stringify(users));
+            
+            // Update display
+            updateUserDisplay();
+            
+            // Show success message
+            showSuccessMessage(type, quantity, totalPoints);
+            
+            // Check for new certificates
+            checkForNewCertificates();
+        }
+
+        function showSuccessMessage(type, quantity, points) {
+            const successModal = document.createElement('div');
+            successModal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            successModal.innerHTML = `
+                <div class="bg-white rounded-2xl p-8 max-w-sm w-full text-center">
+                    <div class="text-6xl mb-4">🎉</div>
+                    <h3 class="text-2xl font-bold text-green-600 mb-2">Thank You!</h3>
+                    <p class="text-gray-700 mb-4">Your donation has been successfully submitted</p>
+                    
+                    <div class="bg-green-50 rounded-xl p-4 mb-6">
+                        <div class="text-sm text-gray-600 mb-2">Donation Summary:</div>
+                        <div class="font-semibold text-gray-800">${quantity} ${type} clothing piece${quantity > 1 ? 's' : ''}</div>
+                        <div class="text-green-600 font-bold text-lg mt-2">+${points} Points Earned!</div>
+                    </div>
+                    
+                    <p class="text-sm text-gray-600 mb-6">Your clothes will help someone in need. Together, we're making a difference in our community!</p>
+                    
+                    <button onclick="closeSuccessModalAndGoHome()" class="w-full bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                        Continue
+                    </button>
+                </div>
+            `;
+            
+            document.body.appendChild(successModal);
+        }
+
+        function closeSuccessModal() {
+            const successModal = document.querySelector('.fixed.inset-0.z-50');
+            if (successModal) {
+                document.body.removeChild(successModal);
+            }
+        }
+
+        function closeSuccessModalAndGoHome() {
+            // Close the success modal
+            closeSuccessModal();
+            
+            // Navigate back to donate tab (home page)
+            showTab('donate');
+        }
+
+        function closeDonationModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function checkForNewCertificates() {
+            const points = currentUser.points;
+            const certificates = currentUser.certificates;
+            
+            // Define certificate thresholds
+            const certThresholds = [
+                { points: 100, title: "First Steps", description: "Your first donation milestone!" },
+                { points: 300, title: "Kind Heart", description: "Spreading kindness in the community" },
+                { points: 500, title: "Generous Soul", description: "Making a real difference" },
+                { points: 1000, title: "Community Champion", description: "Leading by example" },
+                { points: 2000, title: "Humanitarian Hero", description: "Exceptional dedication to helping others" }
+            ];
+            
+            let newCertificatesEarned = false;
+            
+            certThresholds.forEach(cert => {
+                if (points >= cert.points && !certificates.find(c => c.title === cert.title)) {
+                    certificates.push({
+                        title: cert.title,
+                        description: cert.description,
+                        earnedDate: new Date().toLocaleDateString(),
+                        points: cert.points
+                    });
+                    
+                    newCertificatesEarned = true;
+                    alert(`🎉 Congratulations! You've earned the "${cert.title}" certificate! Check your Certificates tab to download it.`);
+                }
+            });
+            
+            // Update user data
+            const userIndex = users.findIndex(u => u.username === currentUser.username);
+            users[userIndex] = currentUser;
+            localStorage.setItem('givebackUsers', JSON.stringify(users));
+            
+            // Immediately update certificates display if new ones were earned
+            if (newCertificatesEarned) {
+                updateCertificates();
+                // Update profile stats
+                if (document.getElementById('profileTab').classList.contains('hidden') === false) {
+                    updateProfileDisplay();
+                }
+            }
+        }
+
+        function updateCertificates() {
+            const certificatesList = document.getElementById('certificatesList');
+            
+            if (currentUser.certificates.length === 0) {
+                certificatesList.innerHTML = `
+                    <div class="bg-white/20 rounded-2xl p-6 text-center text-white">
+                        <div class="text-4xl mb-2">🏆</div>
+                        <p>Start donating to earn certificates!</p>
+                        <p class="text-sm text-white/80 mt-2">First certificate at 100 points</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            certificatesList.innerHTML = currentUser.certificates.map(cert => `
+                <div class="certificate rounded-2xl p-6 text-center">
+                    <div class="text-4xl mb-2">🏆</div>
+                    <h3 class="text-xl font-bold text-gray-800 mb-2">${cert.title}</h3>
+                    <p class="text-gray-700 mb-2">${cert.description}</p>
+                    <p class="text-sm text-gray-600">Earned on ${cert.earnedDate}</p>
+                    <p class="text-sm text-gray-600">${cert.points} points milestone</p>
+                    <button onclick="downloadCertificate('${cert.title}')" class="mt-4 bg-purple-600 text-white px-6 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                        Download Certificate
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function downloadCertificate(title) {
+            generateCertificate(title);
+        }
+
+        function generateCertificate(title) {
+            const cert = currentUser.certificates.find(c => c.title === title);
+            if (!cert) return;
+
+            // Create certificate modal
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-xl font-bold text-gray-800">Certificate of Achievement</h3>
+                        <button onclick="closeCertificateModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <!-- Certificate Design -->
+                    <div id="certificateContent" class="bg-gradient-to-br from-orange-50 to-green-50 border-4 border-orange-500 rounded-xl p-6 text-center relative overflow-hidden">
+                        <!-- Indian Flag -->
+                        <div class="absolute top-4 left-4 w-12 h-8 border border-gray-300 rounded-sm overflow-hidden">
+                            <div class="h-1/3 bg-orange-500"></div>
+                            <div class="h-1/3 bg-white flex items-center justify-center">
+                                <div class="w-3 h-3 border border-blue-800 rounded-full flex items-center justify-center">
+                                    <div class="w-2 h-2 bg-blue-800 rounded-full"></div>
+                                </div>
+                            </div>
+                            <div class="h-1/3 bg-green-600"></div>
+                        </div>
+                        
+                        <!-- GiveBack Logo -->
+                        <div class="absolute top-4 right-4">
+                            <div class="w-12 h-12 bg-white rounded border border-gray-300 flex items-center justify-center overflow-hidden">
+                                <img src="https://www.alamy.com/aggregator-api/download?url=https://c7.alamy.com/comp/2AP91FT/hand-drawn-illustration-with-donation-box-and-lettering-text-concept-of-clothes-donate-charity-care-concept-doodle-sketch-style-elements-of-clothes-for-logotype-banner-icon-design-vector-illustration-2AP91FT.jpg" alt="GiveBack Logo" class="w-10 h-8 object-contain">
+                            </div>
+                        </div>
+                        
+                        <!-- Certificate Header -->
+                        <div class="mt-8 mb-6">
+                            <h2 class="text-2xl font-bold text-orange-600 mb-2">CERTIFICATE OF APPRECIATION</h2>
+                            <div class="w-20 h-1 bg-green-600 mx-auto"></div>
+                        </div>
+                        
+                        <!-- Certificate Body -->
+                        <div class="mb-6">
+                            <p class="text-gray-700 mb-4">This is to certify that</p>
+                            <h3 class="text-3xl font-bold text-gray-800 mb-4 border-b-2 border-orange-300 pb-2">${currentUser.name}</h3>
+                            <p class="text-gray-700 mb-2">has been awarded the</p>
+                            <h4 class="text-xl font-bold text-green-700 mb-4">"${cert.title}"</h4>
+                            <p class="text-gray-600 text-sm mb-4">${cert.description}</p>
+                            <p class="text-gray-600 text-sm">for outstanding contribution to society through clothing donations</p>
+                        </div>
+                        
+                        <!-- Certificate Footer -->
+                        <div class="flex justify-between items-end mt-8 pt-4 border-t border-orange-200">
+                            <div class="text-left">
+                                <p class="text-xs text-gray-500">Date: ${cert.earnedDate}</p>
+                                <p class="text-xs text-gray-500">Points: ${cert.points}</p>
+                            </div>
+                            <div class="text-right">
+                                <div class="border-t border-gray-400 pt-1">
+                                    <p class="text-sm font-semibold text-gray-700">GiveBack</p>
+                                    <p class="text-xs text-gray-500">Authorized by</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Decorative Elements -->
+                        <div class="absolute top-0 left-0 w-full h-full pointer-events-none">
+                            <div class="absolute top-6 left-1/2 transform -translate-x-1/2 text-orange-200 text-6xl opacity-20">🏆</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3 mt-6">
+                        <button onclick="downloadCertificateImage('${title}')" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors flex items-center justify-center gap-2">
+                            📥 Download
+                        </button>
+                        <button onclick="shareCertificate('${title}')" class="flex-1 bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors flex items-center justify-center gap-2">
+                            📤 Share
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function closeCertificateModal() {
+            const modal = document.querySelector('.fixed.inset-0');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function downloadCertificateImage(title) {
+            // Create a canvas to convert the certificate to image
+            const certificateContent = document.getElementById('certificateContent');
+            
+            // Use html2canvas library (in a real app, you'd include this library)
+            // For demo purposes, we'll simulate the download
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 800;
+            canvas.height = 600;
+            
+            // Create certificate image data
+            ctx.fillStyle = '#f9fafb';
+            ctx.fillRect(0, 0, 800, 600);
+            
+            // Add border
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(20, 20, 760, 560);
+            
+            // Add Indian flag
+            ctx.fillStyle = '#ff9933';
+            ctx.fillRect(40, 40, 60, 20);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(40, 60, 60, 20);
+            ctx.fillStyle = '#138808';
+            ctx.fillRect(40, 80, 60, 20);
+            
+            // Add text
+            ctx.fillStyle = '#1f2937';
+            ctx.font = 'bold 32px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('CERTIFICATE OF APPRECIATION', 400, 150);
+            
+            ctx.font = '20px Arial';
+            ctx.fillText('This is to certify that', 400, 220);
+            
+            ctx.font = 'bold 36px Arial';
+            ctx.fillText(currentUser.name, 400, 280);
+            
+            ctx.font = '20px Arial';
+            ctx.fillText('has been awarded the', 400, 320);
+            
+            ctx.font = 'bold 28px Arial';
+            ctx.fillStyle = '#059669';
+            ctx.fillText(`"${title}"`, 400, 370);
+            
+            ctx.fillStyle = '#1f2937';
+            ctx.font = '16px Arial';
+            ctx.fillText('for outstanding contribution to society', 400, 420);
+            ctx.fillText('through clothing donations', 400, 445);
+            
+            ctx.font = 'bold 18px Arial';
+            ctx.fillText('GiveBack - Authorized', 400, 520);
+            
+            // Convert to blob and download
+            canvas.toBlob(function(blob) {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `GiveBack_Certificate_${title.replace(/\s+/g, '_')}_${currentUser.name.replace(/\s+/g, '_')}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                alert('Certificate downloaded successfully! 🎉');
+                closeCertificateModal();
+            }, 'image/png');
+        }
+
+        function shareCertificate(title) {
+            const cert = currentUser.certificates.find(c => c.title === title);
+            const shareText = `🎉 I just earned the "${cert.title}" certificate from GiveBack app for helping society through clothing donations! 
+
+👕 Total Points: ${currentUser.points}
+🏆 Achievement: ${cert.description}
+📅 Earned: ${cert.earnedDate}
+
+Join me in making a difference! #GiveBack #SocialGood #ClothingDonation #MakeADifference`;
+
+            if (navigator.share) {
+                navigator.share({
+                    title: `GiveBack Certificate - ${cert.title}`,
+                    text: shareText,
+                    url: window.location.href
+                }).then(() => {
+                    alert('Certificate shared successfully! 🎉');
+                    closeCertificateModal();
+                }).catch((error) => {
+                    console.log('Error sharing:', error);
+                    fallbackShare(shareText);
+                });
+            } else {
+                fallbackShare(shareText);
+            }
+        }
+
+        function fallbackShare(text) {
+            // Copy to clipboard as fallback
+            navigator.clipboard.writeText(text).then(() => {
+                alert('Certificate details copied to clipboard! You can now paste and share it anywhere. 📋✨');
+                closeCertificateModal();
+            }).catch(() => {
+                // Final fallback - show text in alert
+                alert('Share this achievement:\n\n' + text);
+                closeCertificateModal();
+            });
+        }
+
+        // Add CSS for active tab
+        const style = document.createElement('style');
+        style.textContent = `
+            .active-tab {
+                color: white !important;
+                border-bottom: 2px solid white;
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Profile functions
+        function updateProfileDisplay() {
+            if (currentUser) {
+                document.getElementById('profileName').textContent = currentUser.name;
+                document.getElementById('profileUsername').textContent = '@' + currentUser.username;
+                document.getElementById('profilePoints').textContent = currentUser.points + ' points';
+                document.getElementById('totalDonations').textContent = currentUser.donations.length;
+                document.getElementById('totalCertificates').textContent = currentUser.certificates.length;
+                
+                // Update profile initials
+                const initials = currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                document.getElementById('profileInitials').textContent = initials;
+                document.getElementById('headerProfileInitials').textContent = initials;
+                
+                const profileImage = document.getElementById('profileImage');
+                const headerProfileImage = document.getElementById('headerProfileImage');
+                const profileInitials = document.getElementById('profileInitials');
+                const headerProfileInitials = document.getElementById('headerProfileInitials');
+                
+                // Update profile picture - check for uploaded image first
+                if (currentUser.profileImage) {
+                    profileImage.src = currentUser.profileImage;
+                    headerProfileImage.src = currentUser.profileImage;
+                    
+                    profileImage.classList.remove('hidden');
+                    headerProfileImage.classList.remove('hidden');
+                    profileInitials.classList.add('hidden');
+                    headerProfileInitials.classList.add('hidden');
+                } else {
+                    // Show initials with color
+                    profileImage.classList.add('hidden');
+                    headerProfileImage.classList.add('hidden');
+                    profileInitials.classList.remove('hidden');
+                    headerProfileInitials.classList.remove('hidden');
+                    
+                    // Update profile picture colors if saved
+                    if (currentUser.profileColor) {
+                        const profilePic = document.getElementById('profilePicture');
+                        const headerProfilePic = document.getElementById('headerProfilePicture');
+                        profilePic.className = `w-20 h-20 bg-gradient-to-br ${currentUser.profileColor} rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden`;
+                        headerProfilePic.className = `w-12 h-12 bg-gradient-to-br ${currentUser.profileColor} rounded-full flex items-center justify-center text-white text-lg font-bold overflow-hidden`;
+                    }
+                }
+                
+                // Update rank
+                const sortedUsers = users.sort((a, b) => b.points - a.points);
+                const rank = sortedUsers.findIndex(user => user.username === currentUser.username) + 1;
+                document.getElementById('profileRank').textContent = rank;
+            }
+        }
+
+
+
+        function showEditProfileInterface() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Edit Profile</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <!-- Profile Picture Section -->
+                    <div class="text-center mb-6">
+                        <div class="relative inline-block">
+                            <div id="editProfilePicture" class="w-24 h-24 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden mx-auto">
+                                <span id="editProfileInitials">${currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase()}</span>
+                                <img id="editProfileImage" class="w-full h-full object-cover ${currentUser.profileImage ? '' : 'hidden'}" src="${currentUser.profileImage || ''}" alt="Profile">
+                            </div>
+                        </div>
+                        <div class="mt-4 flex gap-2 justify-center">
+                            <button onclick="uploadEditProfilePicture()" class="bg-blue-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors flex items-center gap-2">
+                                📷 Upload Photo
+                            </button>
+                            <button onclick="changeEditProfileColor()" class="bg-purple-600 text-white px-4 py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors flex items-center gap-2">
+                                🎨 Change Color
+                            </button>
+                        </div>
+                        <input type="file" id="editProfilePictureInput" accept="image/*" class="hidden" onchange="handleEditProfilePictureUpload(event)">
+                    </div>
+                    
+                    <!-- Edit Form -->
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Full Name</label>
+                            <input type="text" id="editName" value="${currentUser.name}" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Username</label>
+                            <input type="text" id="editUsername" value="${currentUser.username}" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                            <p class="text-xs text-gray-500 mt-1">Username must be unique</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                            <input type="email" id="editEmail" value="${currentUser.email}" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Mobile Number</label>
+                            <div class="flex gap-2">
+                                <input type="tel" id="editMobile" value="${currentUser.mobile}" class="flex-1 p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500">
+                                <button onclick="verifyNewMobile()" class="bg-green-600 text-white px-4 py-2 rounded-xl font-semibold hover:bg-green-700 transition-colors whitespace-nowrap">
+                                    Verify
+                                </button>
+                            </div>
+                            <p class="text-xs text-green-600 mt-1">✓ Current number is verified</p>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">Address</label>
+                            <textarea id="editAddress" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 h-20 resize-none">${currentUser.address}</textarea>
+                        </div>
+                        
+                        <!-- Password Change Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3">Change Password</h4>
+                            <div class="space-y-3">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Current Password</label>
+                                    <input type="password" id="currentPassword" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Enter current password">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">New Password</label>
+                                    <input type="password" id="newPassword" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Enter new password">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700 mb-2">Confirm New Password</label>
+                                    <input type="password" id="confirmPassword" class="w-full p-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="Confirm new password">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex gap-3 mt-6">
+                        <button onclick="closeModal()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-xl font-semibold hover:bg-gray-300 transition-colors">
+                            Cancel
+                        </button>
+                        <button onclick="saveProfileChanges()" class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                            Save Changes
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            updateEditProfilePicture();
+        }
+
+        function updateEditProfilePicture() {
+            if (currentUser) {
+                const editProfilePicture = document.getElementById('editProfilePicture');
+                const editProfileImage = document.getElementById('editProfileImage');
+                const editProfileInitials = document.getElementById('editProfileInitials');
+                
+                if (editProfilePicture && editProfileImage && editProfileInitials) {
+                    if (currentUser.profileImage) {
+                        editProfileImage.src = currentUser.profileImage;
+                        editProfileImage.classList.remove('hidden');
+                        editProfileInitials.classList.add('hidden');
+                    } else {
+                        editProfileImage.classList.add('hidden');
+                        editProfileInitials.classList.remove('hidden');
+                        
+                        if (currentUser.profileColor) {
+                            editProfilePicture.className = `w-24 h-24 bg-gradient-to-br ${currentUser.profileColor} rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden mx-auto`;
+                        }
+                    }
+                }
+            }
+        }
+
+        function uploadEditProfilePicture() {
+            document.getElementById('editProfilePictureInput').click();
+        }
+
+        function handleEditProfilePictureUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            // Validate file type
+            if (!file.type.startsWith('image/')) {
+                alert('Please select a valid image file');
+                return;
+            }
+
+            // Validate file size (max 5MB)
+            if (file.size > 5 * 1024 * 1024) {
+                alert('Image size should be less than 5MB');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const imageData = e.target.result;
+                
+                // Update edit profile pictures
+                const editProfileImage = document.getElementById('editProfileImage');
+                const editProfileInitials = document.getElementById('editProfileInitials');
+                
+                editProfileImage.src = imageData;
+                editProfileImage.classList.remove('hidden');
+                editProfileInitials.classList.add('hidden');
+                
+                // Temporarily save to current user (will be saved permanently when form is submitted)
+                currentUser.tempProfileImage = imageData;
+                delete currentUser.tempProfileColor;
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function changeEditProfileColor() {
+            const colors = [
+                'from-purple-400 to-purple-600',
+                'from-blue-400 to-blue-600',
+                'from-green-400 to-green-600',
+                'from-red-400 to-red-600',
+                'from-yellow-400 to-yellow-600',
+                'from-pink-400 to-pink-600',
+                'from-indigo-400 to-indigo-600',
+                'from-teal-400 to-teal-600'
+            ];
+            
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            const editProfilePicture = document.getElementById('editProfilePicture');
+            
+            // Hide image and show initials
+            const editProfileImage = document.getElementById('editProfileImage');
+            const editProfileInitials = document.getElementById('editProfileInitials');
+            
+            editProfileImage.classList.add('hidden');
+            editProfileInitials.classList.remove('hidden');
+            
+            editProfilePicture.className = `w-24 h-24 bg-gradient-to-br ${randomColor} rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden mx-auto`;
+            
+            // Temporarily save color preference
+            currentUser.tempProfileColor = randomColor;
+            delete currentUser.tempProfileImage;
+        }
+
+        function verifyNewMobile() {
+            const newMobile = document.getElementById('editMobile').value.trim();
+            
+            if (!newMobile) {
+                alert('Please enter a mobile number');
+                return;
+            }
+            
+            if (newMobile === currentUser.mobile) {
+                alert('This is your current mobile number');
+                return;
+            }
+            
+            // Check if mobile number already exists
+            if (users.find(user => user.mobile === newMobile && user.username !== currentUser.username)) {
+                alert('This mobile number is already registered with another account');
+                return;
+            }
+            
+            // Simulate OTP verification
+            const otp = Math.floor(100000 + Math.random() * 900000).toString();
+            const enteredOtp = prompt(`OTP sent to ${newMobile}\\n\\nFor demo purposes, your OTP is: ${otp}\\n\\nEnter OTP:`);
+            
+            if (enteredOtp === otp) {
+                alert('✅ Mobile number verified successfully!');
+                document.getElementById('editMobile').style.borderColor = '#10b981';
+                document.getElementById('editMobile').dataset.verified = 'true';
+            } else {
+                alert('❌ Invalid OTP. Please try again.');
+                document.getElementById('editMobile').value = currentUser.mobile; // Reset to original
+            }
+        }
+
+        function saveProfileChanges() {
+            const newName = document.getElementById('editName').value.trim();
+            const newUsername = document.getElementById('editUsername').value.trim();
+            const newEmail = document.getElementById('editEmail').value.trim();
+            const newMobile = document.getElementById('editMobile').value.trim();
+            const newAddress = document.getElementById('editAddress').value.trim();
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            
+            // Validate required fields
+            if (!newName || !newUsername || !newEmail || !newMobile || !newAddress) {
+                alert('Please fill in all required fields');
+                return;
+            }
+            
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(newEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            // Check if username is taken by another user
+            if (newUsername !== currentUser.username && users.find(user => user.username === newUsername)) {
+                alert('Username is already taken');
+                return;
+            }
+            
+            // Check if email is taken by another user
+            if (newEmail !== currentUser.email && users.find(user => user.email === newEmail)) {
+                alert('Email is already registered with another account');
+                return;
+            }
+            
+            // Validate mobile number change
+            if (newMobile !== currentUser.mobile) {
+                const mobileInput = document.getElementById('editMobile');
+                if (!mobileInput.dataset.verified) {
+                    alert('Please verify your new mobile number before saving');
+                    return;
+                }
+            }
+            
+            // Validate password change if provided
+            if (currentPassword || newPassword || confirmPassword) {
+                if (!currentPassword) {
+                    alert('Please enter your current password');
+                    return;
+                }
+                
+                if (currentPassword !== currentUser.password) {
+                    alert('Current password is incorrect');
+                    return;
+                }
+                
+                if (!newPassword) {
+                    alert('Please enter a new password');
+                    return;
+                }
+                
+                if (newPassword.length < 6) {
+                    alert('New password must be at least 6 characters long');
+                    return;
+                }
+                
+                if (newPassword !== confirmPassword) {
+                    alert('New passwords do not match');
+                    return;
+                }
+            }
+            
+            // Save all changes
+            currentUser.name = newName;
+            currentUser.username = newUsername;
+            currentUser.email = newEmail;
+            currentUser.mobile = newMobile;
+            currentUser.address = newAddress;
+            
+            // Update password if changed
+            if (newPassword) {
+                currentUser.password = newPassword;
+            }
+            
+            // Update profile picture
+            if (currentUser.tempProfileImage) {
+                currentUser.profileImage = currentUser.tempProfileImage;
+                delete currentUser.tempProfileImage;
+                delete currentUser.profileColor;
+            } else if (currentUser.tempProfileColor) {
+                currentUser.profileColor = currentUser.tempProfileColor;
+                delete currentUser.tempProfileColor;
+                delete currentUser.profileImage;
+            }
+            
+            // Update users array
+            const userIndex = users.findIndex(u => u.username === currentUser.username || u.email === currentUser.email || u.mobile === currentUser.mobile);
+            users[userIndex] = currentUser;
+            localStorage.setItem('givebackUsers', JSON.stringify(users));
+            
+            // Update displays
+            updateUserDisplay();
+            updateProfileDisplay();
+            
+            // Close modal and show success
+            closeModal();
+            alert('✅ Profile updated successfully!');
+        }
+
+        function showPersonalDetails() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Personal Details</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Profile Picture Section -->
+                        <div class="text-center mb-6">
+                            <div class="relative inline-block">
+                                <div id="detailsProfilePicture" class="w-24 h-24 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden mx-auto">
+                                    <span id="detailsProfileInitials">${currentUser.name.split(' ').map(n => n[0]).join('').toUpperCase()}</span>
+                                    <img id="detailsProfileImage" class="w-full h-full object-cover ${currentUser.profileImage ? '' : 'hidden'}" src="${currentUser.profileImage || ''}" alt="Profile">
+                                </div>
+                                <button onclick="changeDetailsProfilePicture()" class="absolute -bottom-1 -right-1 w-8 h-8 bg-purple-600 rounded-full flex items-center justify-center text-white text-sm hover:bg-purple-700" title="Change Picture">
+                                    📷
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Personal Information -->
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Full Name</label>
+                                        <p class="text-gray-800 font-medium" id="displayName">${currentUser.name}</p>
+                                    </div>
+                                    <button onclick="editField('name', '${currentUser.name}')" class="text-purple-600 text-sm hover:text-purple-700">Edit</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Username</label>
+                                        <p class="text-gray-800 font-medium">@${currentUser.username}</p>
+                                    </div>
+                                    <span class="text-gray-400 text-sm">Fixed</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Email Address</label>
+                                        <p class="text-gray-800 font-medium" id="displayEmail">${currentUser.email}</p>
+                                    </div>
+                                    <button onclick="editField('email', '${currentUser.email}')" class="text-purple-600 text-sm hover:text-purple-700">Edit</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Mobile Number</label>
+                                        <p class="text-gray-800 font-medium">${currentUser.mobile}</p>
+                                    </div>
+                                    <span class="text-green-600 text-sm">✓ Verified</span>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-start">
+                                    <div class="flex-1">
+                                        <label class="text-sm font-semibold text-gray-600">Address</label>
+                                        <p class="text-gray-800 font-medium" id="displayAddress">${currentUser.address}</p>
+                                    </div>
+                                    <button onclick="editField('address', '${currentUser.address.replace(/'/g, '\\\'')}')" class="text-purple-600 text-sm hover:text-purple-700 ml-2">Edit</button>
+                                </div>
+                            </div>
+                            
+                            <div class="bg-gray-50 rounded-xl p-4">
+                                <div class="flex justify-between items-center">
+                                    <div>
+                                        <label class="text-sm font-semibold text-gray-600">Password</label>
+                                        <p class="text-gray-800 font-medium">••••••••</p>
+                                    </div>
+                                    <button onclick="changePassword()" class="text-purple-600 text-sm hover:text-purple-700">Change</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Account Statistics -->
+                        <div class="mt-6 bg-purple-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-purple-800 mb-3">Account Statistics</h4>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-purple-600">${currentUser.points}</div>
+                                    <div class="text-sm text-gray-600">Total Points</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-green-600">${currentUser.donations.length}</div>
+                                    <div class="text-sm text-gray-600">Donations Made</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-yellow-600">${currentUser.certificates.length}</div>
+                                    <div class="text-sm text-gray-600">Certificates</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-blue-600">#${users.sort((a, b) => b.points - a.points).findIndex(user => user.username === currentUser.username) + 1}</div>
+                                    <div class="text-sm text-gray-600">Rank</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Account Actions -->
+                        <div class="mt-6 space-y-3">
+                            <button onclick="exportPersonalData()" class="w-full bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+                                📊 Export My Data
+                            </button>
+                            <button onclick="deleteAccount()" class="w-full bg-red-600 text-white py-3 rounded-xl font-semibold hover:bg-red-700 transition-colors">
+                                🗑️ Delete Account
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Update profile picture display
+            updateDetailsProfilePicture();
+        }
+
+        function showTotalDonationsInterface() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">All Donations</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="mb-4 bg-purple-50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-purple-600">${currentUser.donations.length}</div>
+                        <div class="text-gray-600 text-sm">Total Donations Made</div>
+                        <div class="text-purple-600 font-semibold mt-1">${currentUser.points} Total Points Earned</div>
+                    </div>
+                    
+                    ${currentUser.donations.length === 0 ? `
+                        <div class="text-center py-8">
+                            <div class="text-4xl mb-4">📦</div>
+                            <p class="text-gray-600">No donations yet</p>
+                            <p class="text-sm text-gray-500 mt-2">Start donating to help others!</p>
+                            <button onclick="closeModal(); showTab('donate')" class="mt-4 bg-purple-600 text-white px-6 py-2 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                                Make First Donation
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-3 max-h-96 overflow-y-auto">
+                            ${currentUser.donations.map((donation, index) => {
+                                const points = donation.totalPoints || donation.points;
+                                const quantity = donation.quantity || 1;
+                                const time = donation.time ? ` at ${donation.time}` : '';
+                                const typeEmoji = {
+                                    'formal': '👔',
+                                    'casual': '👕',
+                                    'kids': '👶',
+                                    'winter': '🧥'
+                                };
+                                
+                                return `
+                                    <div class="bg-gray-50 rounded-xl p-4">
+                                        <div class="flex items-center justify-between mb-2">
+                                            <div class="flex items-center">
+                                                <span class="text-2xl mr-3">${typeEmoji[donation.type] || '👕'}</span>
+                                                <div>
+                                                    <h4 class="font-semibold text-gray-800 capitalize">${donation.type} Clothes</h4>
+                                                    <p class="text-sm text-gray-600">${quantity} piece${quantity > 1 ? 's' : ''}</p>
+                                                </div>
+                                            </div>
+                                            <div class="text-right">
+                                                <div class="font-bold text-purple-600">+${points} pts</div>
+                                                <div class="text-xs text-gray-500">${donation.date}${time}</div>
+                                            </div>
+                                        </div>
+                                        ${donation.notes ? `<p class="text-sm text-gray-600 bg-white rounded p-2 mt-2">📝 ${donation.notes}</p>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <button onclick="closeModal(); showTab('donate')" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                                Make Another Donation
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function showAllCertificatesInterface() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">All Certificates</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="mb-4 bg-green-50 rounded-xl p-4 text-center">
+                        <div class="text-3xl font-bold text-green-600">${currentUser.certificates.length}</div>
+                        <div class="text-gray-600 text-sm">Certificates Earned</div>
+                        <div class="text-green-600 font-semibold mt-1">Keep donating to earn more!</div>
+                    </div>
+                    
+                    ${currentUser.certificates.length === 0 ? `
+                        <div class="text-center py-8">
+                            <div class="text-4xl mb-4">🏆</div>
+                            <p class="text-gray-600">No certificates yet</p>
+                            <p class="text-sm text-gray-500 mt-2">Earn your first certificate at 100 points!</p>
+                            <div class="mt-4 bg-yellow-50 rounded-xl p-4">
+                                <h4 class="font-semibold text-yellow-800 mb-2">Upcoming Certificates:</h4>
+                                <div class="space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">First Steps</span>
+                                        <span class="text-yellow-600 font-semibold">100 pts</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Kind Heart</span>
+                                        <span class="text-yellow-600 font-semibold">300 pts</span>
+                                    </div>
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Generous Soul</span>
+                                        <span class="text-yellow-600 font-semibold">500 pts</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="closeModal(); showTab('donate')" class="mt-4 bg-green-600 text-white px-6 py-2 rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                                Start Donating
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="space-y-4 max-h-96 overflow-y-auto">
+                            ${currentUser.certificates.map((cert, index) => `
+                                <div class="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300 rounded-xl p-4">
+                                    <div class="flex items-center justify-between mb-3">
+                                        <div class="flex items-center">
+                                            <span class="text-3xl mr-3">🏆</span>
+                                            <div>
+                                                <h4 class="font-bold text-gray-800">${cert.title}</h4>
+                                                <p class="text-sm text-gray-600">${cert.description}</p>
+                                            </div>
+                                        </div>
+                                        <div class="text-right">
+                                            <div class="text-yellow-600 font-bold">${cert.points} pts</div>
+                                            <div class="text-xs text-gray-500">${cert.earnedDate}</div>
+                                        </div>
+                                    </div>
+                                    <button onclick="downloadCertificate('${cert.title}')" class="w-full bg-yellow-600 text-white py-2 rounded-lg font-semibold hover:bg-yellow-700 transition-colors">
+                                        📥 Download Certificate
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+                        
+                        <div class="mt-6 text-center">
+                            <button onclick="closeModal(); showTab('certificates')" class="bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                                View Certificates Tab
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function showDonationHistoryInterface() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Donation History</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <!-- Summary Stats -->
+                    <div class="grid grid-cols-2 gap-4 mb-6">
+                        <div class="bg-purple-50 rounded-xl p-3 text-center">
+                            <div class="text-xl font-bold text-purple-600">${currentUser.donations.length}</div>
+                            <div class="text-xs text-gray-600">Total Donations</div>
+                        </div>
+                        <div class="bg-green-50 rounded-xl p-3 text-center">
+                            <div class="text-xl font-bold text-green-600">${currentUser.points}</div>
+                            <div class="text-xs text-gray-600">Points Earned</div>
+                        </div>
+                    </div>
+                    
+                    ${currentUser.donations.length === 0 ? `
+                        <div class="text-center py-8">
+                            <div class="text-4xl mb-4">📦</div>
+                            <p class="text-gray-600">No donation history yet</p>
+                            <p class="text-sm text-gray-500 mt-2">Your donation history will appear here</p>
+                            <button onclick="closeModal(); showTab('donate')" class="mt-4 bg-purple-600 text-white px-6 py-2 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                                Make First Donation
+                            </button>
+                        </div>
+                    ` : `
+                        <!-- Filter Options -->
+                        <div class="mb-4">
+                            <div class="flex gap-2 overflow-x-auto pb-2">
+                                <button onclick="filterDonations('all')" class="filter-btn active-filter px-4 py-2 rounded-full text-sm font-medium bg-purple-600 text-white whitespace-nowrap">
+                                    All
+                                </button>
+                                <button onclick="filterDonations('formal')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 whitespace-nowrap">
+                                    👔 Formal
+                                </button>
+                                <button onclick="filterDonations('casual')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 whitespace-nowrap">
+                                    👕 Casual
+                                </button>
+                                <button onclick="filterDonations('kids')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 whitespace-nowrap">
+                                    👶 Kids
+                                </button>
+                                <button onclick="filterDonations('winter')" class="filter-btn px-4 py-2 rounded-full text-sm font-medium bg-gray-200 text-gray-700 whitespace-nowrap">
+                                    🧥 Winter
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Donation Timeline -->
+                        <div id="donationTimeline" class="space-y-4 max-h-96 overflow-y-auto">
+                            ${generateDonationTimeline(currentUser.donations)}
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <div class="mt-6 flex gap-3">
+                            <button onclick="exportDonationHistory()" class="flex-1 bg-blue-600 text-white py-3 rounded-xl font-semibold hover:bg-blue-700 transition-colors">
+                                📊 Export History
+                            </button>
+                            <button onclick="closeModal(); showTab('donate')" class="flex-1 bg-purple-600 text-white py-3 rounded-xl font-semibold hover:bg-purple-700 transition-colors">
+                                ➕ Donate More
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function generateDonationTimeline(donations) {
+            if (donations.length === 0) return '';
+            
+            return donations.map((donation, index) => {
+                const points = donation.totalPoints || donation.points;
+                const quantity = donation.quantity || 1;
+                const time = donation.time ? ` at ${donation.time}` : '';
+                const typeEmoji = {
+                    'formal': '👔',
+                    'casual': '👕',
+                    'kids': '👶',
+                    'winter': '🧥'
+                };
+                
+                return `
+                    <div class="donation-item relative pl-8" data-type="${donation.type}">
+                        <!-- Timeline dot -->
+                        <div class="absolute left-0 top-2 w-4 h-4 bg-purple-600 rounded-full border-2 border-white shadow-md"></div>
+                        ${index < donations.length - 1 ? '<div class="absolute left-2 top-6 w-0.5 h-full bg-gray-200"></div>' : ''}
+                        
+                        <div class="bg-gray-50 rounded-xl p-4 hover:bg-gray-100 transition-colors">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center">
+                                    <span class="text-2xl mr-3">${typeEmoji[donation.type] || '👕'}</span>
+                                    <div>
+                                        <h4 class="font-semibold text-gray-800 capitalize">${donation.type} Clothes</h4>
+                                        <p class="text-sm text-gray-600">${quantity} piece${quantity > 1 ? 's' : ''} donated</p>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-bold text-purple-600">+${points} pts</div>
+                                    <div class="text-xs text-gray-500">${donation.date}</div>
+                                    ${time ? `<div class="text-xs text-gray-400">${donation.time}</div>` : ''}
+                                </div>
+                            </div>
+                            ${donation.notes ? `
+                                <div class="mt-3 bg-white rounded-lg p-3 border-l-4 border-blue-400">
+                                    <p class="text-sm text-gray-700">📝 ${donation.notes}</p>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterDonations(type) {
+            const donationItems = document.querySelectorAll('.donation-item');
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            
+            // Update button styles
+            filterBtns.forEach(btn => {
+                btn.classList.remove('active-filter', 'bg-purple-600', 'text-white');
+                btn.classList.add('bg-gray-200', 'text-gray-700');
+            });
+            
+            event.target.classList.add('active-filter', 'bg-purple-600', 'text-white');
+            event.target.classList.remove('bg-gray-200', 'text-gray-700');
+            
+            // Filter donations
+            donationItems.forEach(item => {
+                if (type === 'all' || item.dataset.type === type) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        function exportDonationHistory() {
+            if (currentUser.donations.length === 0) {
+                alert('No donations to export');
+                return;
+            }
+            
+            let csvContent = "Date,Time,Type,Quantity,Points,Notes\n";
+            
+            currentUser.donations.forEach(donation => {
+                const points = donation.totalPoints || donation.points;
+                const quantity = donation.quantity || 1;
+                const time = donation.time || '';
+                const notes = (donation.notes || '').replace(/,/g, ';'); // Replace commas to avoid CSV issues
+                
+                csvContent += `"${donation.date}","${time}","${donation.type}","${quantity}","${points}","${notes}"\n`;
+            });
+            
+            // Create and download file
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GiveBack_Donation_History_${currentUser.name.replace(/\s+/g, '_')}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('📊 Donation history exported successfully!');
+        }
+
+        function closeModal() {
+            const modal = document.querySelector('.fixed.inset-0.z-50');
+            if (modal) {
+                document.body.removeChild(modal);
+            }
+        }
+
+        function showSettings() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Settings</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Notifications Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">🔔</span>
+                                Notifications
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Push Notifications</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="pushNotifications" class="sr-only peer" checked onchange="toggleSetting('pushNotifications')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Donation Reminders</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="donationReminders" class="sr-only peer" checked onchange="toggleSetting('donationReminders')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Achievement Alerts</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="achievementAlerts" class="sr-only peer" checked onchange="toggleSetting('achievementAlerts')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Appearance Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">🎨</span>
+                                Appearance
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Dark Mode</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="darkMode" class="sr-only peer" onchange="toggleSetting('darkMode')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div>
+                                    <label class="text-gray-700 block mb-2">Theme Color</label>
+                                    <select id="themeColor" class="w-full p-2 border border-gray-300 rounded-lg" onchange="changeTheme()">
+                                        <option value="purple">Purple (Default)</option>
+                                        <option value="blue">Blue</option>
+                                        <option value="green">Green</option>
+                                        <option value="red">Red</option>
+                                        <option value="orange">Orange</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Privacy & Security Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">🔒</span>
+                                Privacy & Security
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Profile Visibility</span>
+                                    <select id="profileVisibility" class="p-2 border border-gray-300 rounded-lg text-sm" onchange="updatePrivacySetting('profileVisibility')">
+                                        <option value="public">Public</option>
+                                        <option value="friends">Friends Only</option>
+                                        <option value="private">Private</option>
+                                    </select>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Show in Leaderboard</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="showInLeaderboard" class="sr-only peer" checked onchange="toggleSetting('showInLeaderboard')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Data Analytics</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="dataAnalytics" class="sr-only peer" checked onchange="toggleSetting('dataAnalytics')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Location Services Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">📍</span>
+                                Location Services
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Location Access</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="locationAccess" class="sr-only peer" checked onchange="toggleSetting('locationAccess')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-700">Nearby Donation Centers</span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="nearbyDonationCenters" class="sr-only peer" checked onchange="toggleSetting('nearbyDonationCenters')">
+                                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-purple-600"></div>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Data Management Section -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">💾</span>
+                                Data Management
+                            </h4>
+                            <div class="space-y-3">
+                                <button onclick="clearCache()" class="w-full bg-blue-600 text-white py-2 rounded-lg font-semibold hover:bg-blue-700 transition-colors">
+                                    🗑️ Clear Cache
+                                </button>
+                                <button onclick="exportAllData()" class="w-full bg-green-600 text-white py-2 rounded-lg font-semibold hover:bg-green-700 transition-colors">
+                                    📊 Export All Data
+                                </button>
+                                <button onclick="resetSettings()" class="w-full bg-orange-600 text-white py-2 rounded-lg font-semibold hover:bg-orange-700 transition-colors">
+                                    🔄 Reset Settings
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- App Information -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">📱</span>
+                                App Information
+                            </h4>
+                            <div class="space-y-2 text-sm text-gray-600">
+                                <div class="flex justify-between">
+                                    <span>Version:</span>
+                                    <span class="font-semibold">1.0.0</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Build:</span>
+                                    <span class="font-semibold">2024.01.15</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span>Storage Used:</span>
+                                    <span class="font-semibold">${Math.round(JSON.stringify(users).length / 1024)} KB</span>
+                                </div>
+                            </div>
+                            <button onclick="checkForUpdates()" class="w-full mt-3 bg-purple-600 text-white py-2 rounded-lg font-semibold hover:bg-purple-700 transition-colors">
+                                🔄 Check for Updates
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function showHelp() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Help & Support</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Quick Actions -->
+                        <div class="bg-purple-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-purple-800 mb-3">Quick Actions</h4>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button onclick="showFAQ()" class="bg-white p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                    <div class="text-2xl mb-1">❓</div>
+                                    <div class="text-sm font-semibold">FAQ</div>
+                                </button>
+                                <button onclick="showTutorial()" class="bg-white p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                    <div class="text-2xl mb-1">📚</div>
+                                    <div class="text-sm font-semibold">Tutorial</div>
+                                </button>
+                                <button onclick="reportBug()" class="bg-white p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                    <div class="text-2xl mb-1">🐛</div>
+                                    <div class="text-sm font-semibold">Report Bug</div>
+                                </button>
+                                <button onclick="requestFeature()" class="bg-white p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                    <div class="text-2xl mb-1">💡</div>
+                                    <div class="text-sm font-semibold">Suggest</div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- How to Use -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">📖</span>
+                                How to Use GiveBack
+                            </h4>
+                            <div class="space-y-3">
+                                <div class="bg-white rounded-lg p-3">
+                                    <h5 class="font-semibold text-gray-800 mb-2">1. Making Donations</h5>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Go to the Donate tab</li>
+                                        <li>• Choose clothing type (Formal, Casual, Kids, Winter)</li>
+                                        <li>• Upload photos of your clothes</li>
+                                        <li>• Select quantity and add notes</li>
+                                        <li>• Confirm donation to earn points</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="bg-white rounded-lg p-3">
+                                    <h5 class="font-semibold text-gray-800 mb-2">2. Earning Points & Certificates</h5>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• Formal wear: 50 points per piece</li>
+                                        <li>• Casual wear: 30 points per piece</li>
+                                        <li>• Kids clothing: 40 points per piece</li>
+                                        <li>• Winter wear: 60 points per piece</li>
+                                        <li>• Earn certificates at milestone points</li>
+                                    </ul>
+                                </div>
+                                
+                                <div class="bg-white rounded-lg p-3">
+                                    <h5 class="font-semibold text-gray-800 mb-2">3. Tracking Progress</h5>
+                                    <ul class="text-sm text-gray-600 space-y-1">
+                                        <li>• View your rank on the Leaderboard</li>
+                                        <li>• Check donation history in Profile</li>
+                                        <li>• Download certificates from Certificates tab</li>
+                                        <li>• Export your data anytime</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Certificate Milestones -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">🏆</span>
+                                Certificate Milestones
+                            </h4>
+                            <div class="space-y-2">
+                                <div class="flex justify-between items-center bg-white rounded-lg p-2">
+                                    <span class="text-sm font-medium">First Steps</span>
+                                    <span class="text-purple-600 font-bold">100 pts</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white rounded-lg p-2">
+                                    <span class="text-sm font-medium">Kind Heart</span>
+                                    <span class="text-purple-600 font-bold">300 pts</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white rounded-lg p-2">
+                                    <span class="text-sm font-medium">Generous Soul</span>
+                                    <span class="text-purple-600 font-bold">500 pts</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white rounded-lg p-2">
+                                    <span class="text-sm font-medium">Community Champion</span>
+                                    <span class="text-purple-600 font-bold">1000 pts</span>
+                                </div>
+                                <div class="flex justify-between items-center bg-white rounded-lg p-2">
+                                    <span class="text-sm font-medium">Humanitarian Hero</span>
+                                    <span class="text-purple-600 font-bold">2000 pts</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Troubleshooting -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3 flex items-center">
+                                <span class="text-xl mr-2">🔧</span>
+                                Troubleshooting
+                            </h4>
+                            <div class="space-y-2">
+                                <details class="bg-white rounded-lg">
+                                    <summary class="p-3 cursor-pointer font-medium text-gray-800">Points not updating?</summary>
+                                    <div class="px-3 pb-3 text-sm text-gray-600">
+                                        Try refreshing the app or logging out and back in. If the issue persists, contact support.
+                                    </div>
+                                </details>
+                                <details class="bg-white rounded-lg">
+                                    <summary class="p-3 cursor-pointer font-medium text-gray-800">Can't upload photos?</summary>
+                                    <div class="px-3 pb-3 text-sm text-gray-600">
+                                        Check your internet connection and ensure photos are under 5MB. Supported formats: JPG, PNG.
+                                    </div>
+                                </details>
+                                <details class="bg-white rounded-lg">
+                                    <summary class="p-3 cursor-pointer font-medium text-gray-800">Certificate download issues?</summary>
+                                    <div class="px-3 pb-3 text-sm text-gray-600">
+                                        Ensure pop-ups are enabled in your browser. Try using a different browser if the issue continues.
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Support -->
+                        <div class="bg-green-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-green-800 mb-3">Still Need Help?</h4>
+                            <p class="text-sm text-green-700 mb-3">Our support team is here to help you 24/7</p>
+                            <button onclick="closeModal(); showCustomerCare()" class="w-full bg-green-600 text-white py-3 rounded-xl font-semibold hover:bg-green-700 transition-colors">
+                                💬 Contact Support
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        function showCustomerCare() {
+            const modal = document.createElement('div');
+            modal.className = 'fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4';
+            modal.innerHTML = `
+                <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-gray-800">Customer Care</h3>
+                        <button onclick="closeModal()" class="text-gray-500 text-2xl">&times;</button>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <!-- Contact Methods -->
+                        <div class="bg-blue-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-blue-800 mb-3">Contact Us</h4>
+                            <div class="space-y-3">
+                                <button onclick="startLiveChat()" class="w-full bg-green-600 text-white p-3 rounded-lg font-semibold hover:bg-green-700 transition-colors flex items-center justify-center">
+                                    <span class="text-xl mr-2">💬</span>
+                                    Start Live Chat
+                                    <span class="ml-2 bg-green-500 text-xs px-2 py-1 rounded-full">Online</span>
+                                </button>
+                                
+                                <div class="grid grid-cols-2 gap-3">
+                                    <button onclick="callSupport()" class="bg-white border border-gray-300 p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                        <div class="text-2xl mb-1">📞</div>
+                                        <div class="text-sm font-semibold">Call Us</div>
+                                        <div class="text-xs text-gray-600">24/7 Available</div>
+                                    </button>
+                                    <button onclick="emailSupport()" class="bg-white border border-gray-300 p-3 rounded-lg text-center hover:bg-gray-50 transition-colors">
+                                        <div class="text-2xl mb-1">📧</div>
+                                        <div class="text-sm font-semibold">Email Us</div>
+                                        <div class="text-xs text-gray-600">2hr Response</div>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Quick Support -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3">Quick Support</h4>
+                            <div class="space-y-2">
+                                <button onclick="reportIssue('points')" class="w-full bg-white border border-gray-200 p-3 rounded-lg text-left hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center">
+                                        <span class="text-xl mr-3">⚡</span>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Points Not Updating</div>
+                                            <div class="text-sm text-gray-600">Report donation points issue</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="reportIssue('certificate')" class="w-full bg-white border border-gray-200 p-3 rounded-lg text-left hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center">
+                                        <span class="text-xl mr-3">🏆</span>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Certificate Problems</div>
+                                            <div class="text-sm text-gray-600">Download or generation issues</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="reportIssue('account')" class="w-full bg-white border border-gray-200 p-3 rounded-lg text-left hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center">
+                                        <span class="text-xl mr-3">👤</span>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Account Issues</div>
+                                            <div class="text-sm text-gray-600">Login, profile, or settings problems</div>
+                                        </div>
+                                    </div>
+                                </button>
+                                
+                                <button onclick="reportIssue('donation')" class="w-full bg-white border border-gray-200 p-3 rounded-lg text-left hover:bg-gray-50 transition-colors">
+                                    <div class="flex items-center">
+                                        <span class="text-xl mr-3">📦</span>
+                                        <div>
+                                            <div class="font-semibold text-gray-800">Donation Tracking</div>
+                                            <div class="text-sm text-gray-600">Issues with donation history</div>
+                                        </div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Contact Information -->
+                        <div class="bg-gray-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-gray-800 mb-3">Contact Information</h4>
+                            <div class="space-y-3">
+                                <div class="flex items-center">
+                                    <span class="text-xl mr-3">📞</span>
+                                    <div>
+                                        <div class="font-semibold text-gray-800">Phone Support</div>
+                                        <div class="text-sm text-gray-600">+1 (555) 123-GIVE</div>
+                                        <div class="text-xs text-green-600">Available 24/7</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <span class="text-xl mr-3">📧</span>
+                                    <div>
+                                        <div class="font-semibold text-gray-800">Email Support</div>
+                                        <div class="text-sm text-gray-600">support@giveback.com</div>
+                                        <div class="text-xs text-blue-600">Response within 2 hours</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <span class="text-xl mr-3">🌐</span>
+                                    <div>
+                                        <div class="font-semibold text-gray-800">Website</div>
+                                        <div class="text-sm text-gray-600">www.giveback.com</div>
+                                        <div class="text-xs text-gray-500">Help center & resources</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Support Hours -->
+                        <div class="bg-green-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-green-800 mb-3">Support Hours</h4>
+                            <div class="space-y-2 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Live Chat:</span>
+                                    <span class="font-semibold text-green-700">24/7 Available</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Phone Support:</span>
+                                    <span class="font-semibold text-green-700">24/7 Available</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Email Response:</span>
+                                    <span class="font-semibold text-green-700">Within 2 hours</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-700">Average Resolution:</span>
+                                    <span class="font-semibold text-green-700">15 minutes</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Feedback -->
+                        <div class="bg-yellow-50 rounded-xl p-4">
+                            <h4 class="font-semibold text-yellow-800 mb-3">Share Your Feedback</h4>
+                            <p class="text-sm text-yellow-700 mb-3">Help us improve GiveBack with your suggestions</p>
+                            <button onclick="submitFeedback()" class="w-full bg-yellow-600 text-white py-3 rounded-xl font-semibold hover:bg-yellow-700 transition-colors">
+                                ⭐ Submit Feedback
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+        }
+
+        // Supporting functions for new interfaces
+        function updateDetailsProfilePicture() {
+            if (currentUser) {
+                const detailsProfilePicture = document.getElementById('detailsProfilePicture');
+                const detailsProfileImage = document.getElementById('detailsProfileImage');
+                const detailsProfileInitials = document.getElementById('detailsProfileInitials');
+                
+                if (detailsProfilePicture && detailsProfileImage && detailsProfileInitials) {
+                    if (currentUser.profileImage) {
+                        detailsProfileImage.src = currentUser.profileImage;
+                        detailsProfileImage.classList.remove('hidden');
+                        detailsProfileInitials.classList.add('hidden');
+                    } else {
+                        detailsProfileImage.classList.add('hidden');
+                        detailsProfileInitials.classList.remove('hidden');
+                        
+                        if (currentUser.profileColor) {
+                            detailsProfilePicture.className = `w-24 h-24 bg-gradient-to-br ${currentUser.profileColor} rounded-full flex items-center justify-center text-white text-2xl font-bold overflow-hidden mx-auto`;
+                        }
+                    }
+                }
+            }
+        }
+
+        function changeDetailsProfilePicture() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        currentUser.profileImage = e.target.result;
+                        delete currentUser.profileColor;
+                        
+                        const userIndex = users.findIndex(u => u.username === currentUser.username);
+                        users[userIndex] = currentUser;
+                        localStorage.setItem('givebackUsers', JSON.stringify(users));
+                        
+                        updateDetailsProfilePicture();
+                        updateProfileDisplay();
+                        alert('Profile picture updated successfully!');
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+
+        function editField(field, currentValue) {
+            let newValue;
+            if (field === 'address') {
+                newValue = prompt(`Enter new ${field}:`, currentValue);
+            } else {
+                newValue = prompt(`Enter new ${field}:`, currentValue);
+            }
+            
+            if (newValue && newValue.trim() && newValue !== currentValue) {
+                currentUser[field] = newValue.trim();
+                
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                users[userIndex] = currentUser;
+                localStorage.setItem('givebackUsers', JSON.stringify(users));
+                
+                // Update display
+                document.getElementById(`display${field.charAt(0).toUpperCase() + field.slice(1)}`).textContent = newValue.trim();
+                updateUserDisplay();
+                updateProfileDisplay();
+                
+                alert(`${field.charAt(0).toUpperCase() + field.slice(1)} updated successfully!`);
+            }
+        }
+
+        function changePassword() {
+            const currentPassword = prompt('Enter current password:');
+            if (currentPassword !== currentUser.password) {
+                alert('Current password is incorrect');
+                return;
+            }
+            
+            const newPassword = prompt('Enter new password:');
+            if (newPassword && newPassword.length >= 6) {
+                currentUser.password = newPassword;
+                
+                const userIndex = users.findIndex(u => u.username === currentUser.username);
+                users[userIndex] = currentUser;
+                localStorage.setItem('givebackUsers', JSON.stringify(users));
+                
+                alert('Password changed successfully!');
+            } else {
+                alert('Password must be at least 6 characters long');
+            }
+        }
+
+        function exportPersonalData() {
+            const data = {
+                personalInfo: {
+                    name: currentUser.name,
+                    username: currentUser.username,
+                    email: currentUser.email,
+                    mobile: currentUser.mobile,
+                    address: currentUser.address
+                },
+                statistics: {
+                    totalPoints: currentUser.points,
+                    totalDonations: currentUser.donations.length,
+                    totalCertificates: currentUser.certificates.length,
+                    rank: users.sort((a, b) => b.points - a.points).findIndex(user => user.username === currentUser.username) + 1
+                },
+                donations: currentUser.donations,
+                certificates: currentUser.certificates
+            };
+            
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GiveBack_Personal_Data_${currentUser.username}_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('Personal data exported successfully!');
+        }
+
+        function deleteAccount() {
+            if (confirm('Are you sure you want to delete your account? This action cannot be undone.')) {
+                if (confirm('This will permanently delete all your donations, points, and certificates. Continue?')) {
+                    const password = prompt('Enter your password to confirm account deletion:');
+                    if (password === currentUser.password) {
+                        // Remove user from users array
+                        users = users.filter(u => u.username !== currentUser.username);
+                        localStorage.setItem('givebackUsers', JSON.stringify(users));
+                        
+                        alert('Account deleted successfully. You will be redirected to the welcome screen.');
+                        logout();
+                    } else {
+                        alert('Incorrect password. Account deletion cancelled.');
+                    }
+                }
+            }
+        }
+
+        // Settings functions
+        function toggleSetting(settingName) {
+            const checkbox = document.getElementById(settingName);
+            const isEnabled = checkbox.checked;
+            
+            // Save setting to localStorage
+            const settings = JSON.parse(localStorage.getItem('givebackSettings') || '{}');
+            settings[settingName] = isEnabled;
+            localStorage.setItem('givebackSettings', JSON.stringify(settings));
+            
+            alert(`${settingName.replace(/([A-Z])/g, ' $1').toLowerCase()} ${isEnabled ? 'enabled' : 'disabled'}`);
+        }
+
+        function changeTheme() {
+            const themeColor = document.getElementById('themeColor').value;
+            alert(`Theme changed to ${themeColor}. This is a demo - in a real app, the theme would update immediately.`);
+        }
+
+        function updatePrivacySetting(setting) {
+            const value = document.getElementById(setting).value;
+            alert(`${setting} set to ${value}`);
+        }
+
+        function clearCache() {
+            if (confirm('Clear app cache? This will not delete your account data.')) {
+                // In a real app, this would clear cached data
+                alert('Cache cleared successfully!');
+            }
+        }
+
+        function exportAllData() {
+            const allData = {
+                users: users,
+                settings: JSON.parse(localStorage.getItem('givebackSettings') || '{}'),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(allData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `GiveBack_All_Data_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            alert('All data exported successfully!');
+        }
+
+        function resetSettings() {
+            if (confirm('Reset all settings to default? This will not affect your account data.')) {
+                localStorage.removeItem('givebackSettings');
+                alert('Settings reset to default!');
+                closeModal();
+                showSettings();
+            }
+        }
+
+        function checkForUpdates() {
+            alert('You are using the latest version of GiveBack (v1.0.0)');
+        }
+
+        // Help functions
+        function showFAQ() {
+            alert('FAQ: Most common questions and answers would be displayed here in a real app.');
+        }
+
+        function showTutorial() {
+            alert('Interactive tutorial would start here, guiding users through the app features.');
+        }
+
+        function reportBug() {
+            const bug = prompt('Describe the bug you encountered:');
+            if (bug) {
+                alert('Bug report submitted successfully! Our team will investigate. Reference ID: #BUG' + Math.floor(Math.random() * 10000));
+            }
+        }
+
+        function requestFeature() {
+            const feature = prompt('Describe the feature you would like to see:');
+            if (feature) {
+                alert('Feature request submitted successfully! We will consider it for future updates. Reference ID: #FEAT' + Math.floor(Math.random() * 10000));
+            }
+        }
+
+        // Customer care functions
+        function startLiveChat() {
+            alert('Live chat would open here in a real app. You would be connected to a support agent.');
+        }
+
+        function callSupport() {
+            alert('In a real app, this would initiate a call to +1 (555) 123-GIVE or open your phone app.');
+        }
+
+        function emailSupport() {
+            alert('In a real app, this would open your email client with support@giveback.com pre-filled.');
+        }
+
+        function reportIssue(issueType) {
+            const issues = {
+                points: 'Points Not Updating',
+                certificate: 'Certificate Problems',
+                account: 'Account Issues',
+                donation: 'Donation Tracking'
+            };
+            
+            const description = prompt(`Describe your ${issues[issueType]} issue:`);
+            if (description) {
+                alert(`Issue reported successfully!\n\nType: ${issues[issueType]}\nReference ID: #${issueType.toUpperCase()}${Math.floor(Math.random() * 10000)}\n\nOur support team will contact you within 2 hours.`);
+            }
+        }
+
+        function submitFeedback() {
+            const feedback = prompt('Share your feedback about GiveBack:');
+            if (feedback) {
+                alert('Thank you for your feedback! Your input helps us improve GiveBack for everyone.');
+            }
+        }
+
+        // Initialize app
+        showWelcome();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'963d8f3e5224d85a',t:'MTc1MzI5ODY4My4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
